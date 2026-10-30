@@ -1,0 +1,18 @@
+{
+  "version": "2.0",
+  "logging": {
+    "applicationInsights": {
+      "samplingSettings": {
+        "isEnabled": true,
+        "excludedTypes": "Request"
+      }
+    }
+  },
+  "extensions": {
+    "mcp": {
+      "instructions": "Tools for the DEV Community (dev.to) Forem API: read articles, comments, tags, users and organizations, and create or update articles for the configured account.",
+      "serverName": "devto-mcp",
+      "serverVersion": "1.0.0"
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "devto-api-key",
+      "description": "Your dev.to API key (https://dev.to/settings/extensions)",
+      "password": true
+    },
+    {
+      "type": "promptString",
+      "id": "functionapp-name",
+      "description": "Azure Function App name"
+    },
+    {
+      "type": "promptString",
+      "id": "functions-mcp-extension-system-key",
+      "description": "Azure Functions MCP extension system key (mcp_extension)",
+      "password": true
+    }
+  ],
+  "servers": {
+    "devto-local": {
+      "type": "http",
+      "url": "http://localhost:7071/runtime/webhooks/mcp",
+      "headers": {
+        "X-DevTo-Api-Key": "${input:devto-api-key}"
+      }
+    },
+    "devto-azure": {
+      "type": "http",
+      "url": "https://${input:functionapp-name}.azurewebsites.net/runtime/webhooks/mcp",
+      "headers": {
+        "x-functions-key": "${input:functions-mcp-extension-system-key}",
+        "X-DevTo-Api-Key": "${input:devto-api-key}"
+      }
+    }
+  }
+}
