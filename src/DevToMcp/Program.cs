@@ -17,11 +17,7 @@ builder.Services
 
 builder.Services
     .AddOptions<ForemOptions>()
-    .Configure(options =>
-    {
-        options.ApiKey = Environment.GetEnvironmentVariable("DEVTO_API_KEY");
-        options.BaseUrl = Environment.GetEnvironmentVariable("DEVTO_BASE_URL") ?? options.BaseUrl;
-    });
+    .Configure(options => options.BaseUrl = Environment.GetEnvironmentVariable("DEVTO_BASE_URL") ?? options.BaseUrl);
 
 builder.Services
     .AddHttpClient<ForemClient>((services, client) =>

@@ -2,7 +2,6 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.Azure.Functions.Worker.Extensions.Mcp;
-using Microsoft.Extensions.Options;
 
 namespace DevToMcp.Forem;
 
@@ -12,10 +11,11 @@ namespace DevToMcp.Forem;
 /// result straight to the MCP client.
 /// </summary>
 /// <remarks>
-/// The API key comes from the caller's <see cref="ApiKeyHeaderName"/> header, so each MCP
-/// client can use its own dev.to account. The DEVTO_API_KEY app setting is only a fallback.
+/// The API key only ever comes from the caller's <see cref="ApiKeyHeaderName"/> header. There is
+/// deliberately no server-side key: the MCP endpoint is anonymous, so a shared key would let
+/// anyone act as that account.
 /// </remarks>
-public sealed class ForemClient(HttpClient http, IOptions<ForemOptions> options)
+public sealed class ForemClient(HttpClient http)
 {
     public const string ApiKeyHeaderName = "X-DevTo-Api-Key";
 
@@ -33,17 +33,12 @@ public sealed class ForemClient(HttpClient http, IOptions<ForemOptions> options)
     public Task<string> PutAsync(ToolInvocationContext context, string path, object body, CancellationToken cancellationToken = default) =>
         SendAsync(context, HttpMethod.Put, path, query: null, body, requiresAuth: true, cancellationToken);
 
-    private string? ResolveApiKey(ToolInvocationContext context)
-    {
-        if (context.Transport is HttpTransport transport
-            && transport.Headers.TryGetValue(ApiKeyHeaderName, out var headerKey)
-            && !string.IsNullOrWhiteSpace(headerKey))
-        {
-            return headerKey.Trim();
-        }
-
-        return string.IsNullOrWhiteSpace(options.Value.ApiKey) ? null : options.Value.ApiKey;
-    }
+    private static string? ResolveApiKey(ToolInvocationContext context) =>
+        context.Transport is HttpTransport transport
+        && transport.Headers.TryGetValue(ApiKeyHeaderName, out var headerKey)
+        && !string.IsNullOrWhiteSpace(headerKey)
+            ? headerKey.Trim()
+            : null;
 
     private async Task<string> SendAsync(ToolInvocationContext context, HttpMethod method, string path, IReadOnlyDictionary<string, object?>? query, object? body, bool requiresAuth, CancellationToken cancellationToken)
     {

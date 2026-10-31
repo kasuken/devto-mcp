@@ -75,7 +75,7 @@ Each user sets their own dev.to API key in their MCP client configuration. The c
 - In VS Code, the `promptString` input with `"password": true` asks once and keeps the key in VS Code's secret storage, not in `mcp.json`.
 - Other clients, such as Claude Desktop, Cursor or Copilot CLI, take the same header in their own HTTP server config.
 
-If a request has no header, the server falls back to the `DEVTO_API_KEY` app setting, when one is set. Leave that setting empty on a shared deployment. Otherwise anyone with the function key acts as that account.
+The server has no key of its own. A request without the header can only use the public tools.
 
 ## Deploy to Azure (Flex Consumption)
 
@@ -102,13 +102,7 @@ az functionapp create --resource-group $RG --name $APP --storage-account $STORAG
 
 If .NET 10 is not offered in your region yet, check what is with `az functionapp list-flexconsumption-runtimes --location $LOCATION --runtime dotnet-isolated`.
 
-No app setting is needed: each user sends their own key from their client. To make the server act as one fixed account when a request has no key (for a deployment only you use), set a fallback. For production, keep it in Key Vault behind a [Key Vault reference](https://learn.microsoft.com/azure/app-service/app-service-key-vault-references).
-
-```bash
-az functionapp config appsettings set --resource-group $RG --name $APP --settings DEVTO_API_KEY=<your-dev.to-api-key>
-```
-
-Publish:
+You don't need any app settings, because each user sends their own dev.to key. Publish:
 
 ```bash
 cd src/DevToMcp && func azure functionapp publish $APP
@@ -130,18 +124,16 @@ az functionapp deployment source config-zip --resource-group $RG --name $APP --s
 
 ## Connect a client
 
-The MCP endpoint is `https://<APP>.azurewebsites.net/runtime/webhooks/mcp`. It requires the `mcp_extension` system key in the `x-functions-key` header, or in a `code` query parameter:
+The MCP endpoint is `https://<APP>.azurewebsites.net/runtime/webhooks/mcp`. It is public: no Functions key is needed. Clients send only their own `X-DevTo-Api-Key` header.
 
-```bash
-az functionapp keys list --resource-group $RG --name $APP --query systemKeys.mcp_extension --output tsv
-```
-
-In VS Code, start **devto-azure** from [.vscode/mcp.json](.vscode/mcp.json). It prompts for the app name and the key, so neither is saved in the repo.
+In VS Code, start **devto-azure** from [.vscode/mcp.json](.vscode/mcp.json). It asks for the app name and your dev.to key, and doesn't save the key in the repo.
 
 ## Security notes
 
-- The endpoint stays behind the `mcp_extension` key. Do **not** set `webhookAuthorizationLevel` to `Anonymous`: anyone who reaches the endpoint can create and edit articles on your account.
-- The system key only lets a client reach the server. Each caller's dev.to account is whatever key it sends in `X-DevTo-Api-Key`. If you set the `DEVTO_API_KEY` fallback, anyone with the system key can act as that account, so share the system key only with clients you trust. Rotate it with `az functionapp keys set` if it leaks.
+- The endpoint is anonymous (`webhookAuthorizationLevel: Anonymous` in `host.json`). Anyone who knows the URL can call the public tools, but a caller can only act on a dev.to account whose API key it sends itself.
+- The server deliberately has no server-side dev.to key. Don't add one: with an anonymous endpoint, it would let anyone act as that account.
+- Public traffic is capped by the Flex plan's maximum instance count, which also caps cost. dev.to rate limits apply to the app's outbound IP, which all callers share.
+- To restrict who can reach the server, remove `webhookAuthorizationLevel` from `host.json`. Clients then need the `mcp_extension` system key in an `x-functions-key` header.
 - Always use HTTPS for a remote deployment, so the dev.to key in the header is encrypted in transit. `*.azurewebsites.net` already uses HTTPS.
 - For per-user access, put [App Service authentication (Easy Auth)](https://learn.microsoft.com/azure/azure-functions/functions-mcp-tutorial) with Microsoft Entra ID in front of the endpoint.
 - `create_article` defaults to a draft. Its tool description tells the agent to ask before publishing.
@@ -152,5 +144,4 @@ In VS Code, start **devto-azure** from [.vscode/mcp.json](.vscode/mcp.json). It 
 | Setting | Required | Default |
 | --- | --- | --- |
 | `X-DevTo-Api-Key` (request header) | For write and account tools. Set it in the MCP client | – |
-| `DEVTO_API_KEY` (app setting) | No. Fallback key used when a request has no header | – |
 | `DEVTO_BASE_URL` | No. Point it at another Forem instance | `https://dev.to/api` |
