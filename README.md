@@ -77,7 +77,20 @@ Each user sets their own dev.to API key in their MCP client configuration. The c
 
 The server has no key of its own. A request without the header can only use the public tools.
 
-## Deploy to Azure (Flex Consumption)
+## Production deployment
+
+The live server is `dev-to-mcp-prod`, on a Flex Consumption plan in West Europe:
+
+`https://dev-to-mcp-prod.azurewebsites.net/runtime/webhooks/mcp`
+
+Every push to `main` (outside `*.md` and `.vscode/`) runs [.github/workflows/deploy.yml](.github/workflows/deploy.yml). It builds the app, checks for vulnerable packages, deploys, and runs [scripts/smoke-test.sh](scripts/smoke-test.sh) against the live endpoint. Pull requests only build.
+
+- **Sign-in:** the workflow signs in to Azure with OIDC as the user-assigned managed identity `id-devto-mcp-github`. That identity has **Website Contributor** on the function app only, and trusts only the `production` environment of this repository.
+- **Secrets:** the `production` environment holds `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` and `AZURE_SUBSCRIPTION_ID`. None of them is a password.
+- **Manual run:** start a deploy by hand from the **Actions** tab, using **Run workflow**.
+- **Rollback:** Flex Consumption keeps no previous versions. To roll back, revert the commit on `main` or re-run the workflow for a known good commit.
+
+## Deploy your own copy (Flex Consumption)
 
 These commands use the Azure CLI. Replace the names first. Storage account and function app names must be globally unique.
 
