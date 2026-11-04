@@ -16,6 +16,7 @@ Ask your agent to find articles, read comments, check your stats or draft a new 
 | `list_my_articles` | Your articles: `published`, `unpublished` or `all` | ✓ |
 | `create_article` | New article. **Saved as a draft unless `published: true`** | ✓ |
 | `update_article` | Change the fields you pass on one of your articles | ✓ |
+| `upload_image` | Upload PNG, JPEG, GIF or WebP bytes (base64, up to 10 MiB); returns a hosted URL for markdown or a cover | ✓ |
 | `get_me` | Your profile | ✓ |
 | `get_user` | A user's profile by id or username | |
 | `get_organization` | An organization's profile | |
@@ -25,6 +26,8 @@ Ask your agent to find articles, read comments, check your stats or draft a new 
 | `get_analytics_totals` | Lifetime views, reactions and comments | ✓ |
 
 Admin and moderator endpoints are left out on purpose. Every tool returns dev.to's JSON response as-is. When dev.to returns an error, the tool returns that status code and message as text.
+
+`upload_image` uses Forem's [image upload endpoint](https://github.com/forem/forem/blob/main/app/controllers/api/v1/images_controller.rb) (`POST /api/images`). Pass `filename` and `image_base64` (raw base64, without a data URL prefix). The server forwards the bytes as multipart form data and does not save them locally. Uploaded images are publicly accessible on DEV even if the article is a draft. Use only images intended for publication. After a server update, reconnect your MCP client to discover newly added tools.
 
 ## Project layout
 

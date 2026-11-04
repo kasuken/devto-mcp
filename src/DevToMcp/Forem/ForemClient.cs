@@ -33,6 +33,69 @@ public sealed class ForemClient(HttpClient http)
     public Task<string> PutAsync(ToolInvocationContext context, string path, object body, CancellationToken cancellationToken = default) =>
         SendAsync(context, HttpMethod.Put, path, query: null, body, requiresAuth: true, cancellationToken);
 
+    public async Task<string> UploadImageAsync(ToolInvocationContext context, string filename, string imageBase64, CancellationToken cancellationToken = default)
+    {
+        var apiKey = ResolveApiKey(context);
+        if (apiKey is null)
+        {
+            return $"Error: this tool needs a dev.to API key in the '{ApiKeyHeaderName}' header.";
+        }
+
+        const int maxBytes = 10 * 1024 * 1024;
+        if (string.IsNullOrWhiteSpace(imageBase64) || imageBase64.Length > ((maxBytes + 2) / 3) * 4)
+        {
+            return "Error: provide a base64-encoded image of at most 10 MiB (without a data URL prefix).";
+        }
+
+        // Both path separators are rejected even when the host runs on Linux.
+        if (string.IsNullOrWhiteSpace(filename) || filename.Length > 200 || filename.IndexOfAny(['/', '\\', '\r', '\n', '"']) >= 0)
+        {
+            return "Error: provide a filename only, up to 200 characters, without paths, quotes or newlines.";
+        }
+
+        var mediaType = Path.GetExtension(filename).ToLowerInvariant() switch
+        {
+            ".png" => "image/png",
+            ".jpg" or ".jpeg" => "image/jpeg",
+            ".gif" => "image/gif",
+            ".webp" => "image/webp",
+            _ => null,
+        };
+        if (mediaType is null)
+        {
+            return "Error: supported image extensions are .png, .jpg, .jpeg, .gif and .webp.";
+        }
+
+        byte[] bytes;
+        try
+        {
+            bytes = Convert.FromBase64String(imageBase64);
+        }
+        catch (FormatException)
+        {
+            return "Error: image_base64 must contain valid base64 without a data URL prefix.";
+        }
+
+        if (bytes.Length == 0 || bytes.Length > maxBytes)
+        {
+            return "Error: the decoded image must be between 1 byte and 10 MiB.";
+        }
+
+        // Keep image data in memory for this request only. DEV validates the image itself.
+        using var request = new HttpRequestMessage(HttpMethod.Post, "images");
+        request.Headers.Add("api-key", apiKey);
+        using var form = new MultipartFormDataContent();
+        var file = new ByteArrayContent(bytes);
+        file.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(mediaType);
+        form.Add(file, "image", filename);
+        request.Content = form;
+        using var response = await http.SendAsync(request, cancellationToken);
+        var content = await response.Content.ReadAsStringAsync(cancellationToken);
+        return response.IsSuccessStatusCode
+            ? content
+            : $"Error: dev.to returned {(int)response.StatusCode} {response.ReasonPhrase}. {content}";
+    }
+
     private static string? ResolveApiKey(ToolInvocationContext context) =>
         context.Transport is HttpTransport transport
         && transport.Headers.TryGetValue(ApiKeyHeaderName, out var headerKey)

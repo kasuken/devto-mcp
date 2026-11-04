@@ -2,6 +2,10 @@ namespace DevToMcp;
 
 internal static class ToolsInformation
 {
+    public const string UploadImageToolName = "upload_image";
+    public const string UploadImageToolDescription =
+        "Uploads an image to dev.to and returns its hosted URL. Use the URL in article markdown or as main_image. Requires the caller's API key. Images become publicly accessible; upload only images intended for publication.";
+
     public const string ListArticlesToolName = "list_articles";
     public const string ListArticlesToolDescription =
         "Lists published dev.to articles, most popular first. Filter by tag, tags, excluded tags, username, state or top period.";

@@ -4,7 +4,7 @@
 set -euo pipefail
 
 URL="${1:?usage: smoke-test.sh <mcp-endpoint-url> [expected-tool-count]}"
-EXPECTED_TOOLS="${2:-17}"
+EXPECTED_TOOLS="${2:-18}"
 HEADERS_FILE="$(mktemp)"
 trap 'rm -f "$HEADERS_FILE"' EXIT
 

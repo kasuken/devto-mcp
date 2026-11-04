@@ -12,7 +12,7 @@
     "mcp": {
       "instructions": "Tools for the DEV Community (dev.to) Forem API: read articles, comments, tags, users and organizations, and create or update articles for the configured account.",
       "serverName": "devto-mcp",
-      "serverVersion": "1.0.0",
+      "serverVersion": "1.1.0",
       "system": {
         "webhookAuthorizationLevel": "Anonymous"
       }
