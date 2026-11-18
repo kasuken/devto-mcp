@@ -32,11 +32,11 @@ internal static class ToolsInformation
 
     public const string CreateArticleToolName = "create_article";
     public const string CreateArticleToolDescription =
-        "Creates a new dev.to article for the configured account. It is saved as a DRAFT unless 'published' is explicitly true. Ask the user before publishing.";
+        "Creates a new dev.to article for the configured account. It is saved as a DRAFT unless 'published' is explicitly true. Ask the user before publishing. Pass metadata (title, published, description, tags, series, main_image, canonical_url, organization_id) only in those fields; 'body_markdown' holds the post content alone, with no '---' front matter block.";
 
     public const string UpdateArticleToolName = "update_article";
     public const string UpdateArticleToolDescription =
-        "Updates an article owned by the configured account. Only the fields you pass are changed. Setting 'published' to false turns a published article back into a draft.";
+        "Updates an article owned by the configured account. Only the fields you pass are changed. Setting 'published' to false turns a published article back into a draft. Pass metadata only in the dedicated fields; 'body_markdown' holds the post content alone, with no '---' front matter block. If the current body starts with front matter, send the body without it and move its values into the fields.";
 
     public const string GetMeToolName = "get_me";
     public const string GetMeToolDescription =

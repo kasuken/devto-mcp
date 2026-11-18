@@ -125,12 +125,12 @@ public class ArticleTools(ForemClient forem)
     public Task<string> CreateArticle(
         [McpToolTrigger(CreateArticleToolName, CreateArticleToolDescription)] ToolInvocationContext context,
         [McpToolProperty("title", "Article title.", true)] string title,
-        [McpToolProperty("body_markdown", "Article body in markdown. May include front matter.")] string? bodyMarkdown,
+        [McpToolProperty("body_markdown", "Post content in markdown only. Do not start it with a '---' front matter block; use the other fields for title, tags, cover image and other metadata.")] string? bodyMarkdown,
         [McpToolProperty("published", "true publishes immediately; defaults to false (draft).")] bool? published,
         [McpToolProperty("tags", "Comma-separated tags, up to 4, e.g. 'dotnet,azure,mcp'.")] string? tags,
         [McpToolProperty("description", "Short description shown in feeds and previews.")] string? description,
         [McpToolProperty("series", "Name of the series this article belongs to.")] string? series,
-        [McpToolProperty("main_image", "URL of the cover image.")] string? mainImage,
+        [McpToolProperty("main_image", "URL of the cover image (the front matter 'cover_image').")] string? mainImage,
         [McpToolProperty("canonical_url", "Canonical URL if the article was first published elsewhere.")] string? canonicalUrl,
         [McpToolProperty("organization_id", "Publish under this organization id.")] long? organizationId,
         CancellationToken cancellationToken) =>
@@ -152,7 +152,7 @@ public class ArticleTools(ForemClient forem)
         [McpToolTrigger(UpdateArticleToolName, UpdateArticleToolDescription)] ToolInvocationContext context,
         [McpToolProperty("id", "Numeric id of the article to update.", true)] long id,
         [McpToolProperty("title", "New title.")] string? title,
-        [McpToolProperty("body_markdown", "New body in markdown.")] string? bodyMarkdown,
+        [McpToolProperty("body_markdown", "New post content in markdown only, with no '---' front matter block.")] string? bodyMarkdown,
         [McpToolProperty("published", "true publishes the article, false turns it back into a draft.")] bool? published,
         [McpToolProperty("tags", "Comma-separated tags, up to 4.")] string? tags,
         [McpToolProperty("description", "New short description.")] string? description,
